@@ -496,7 +496,7 @@ function makeFootage(){
   const SEG=[[T.ex0,T.ex1],[T.exHold,T.c0],[T.c0,T.c5],[T.c5,T.exit]];
   function frameAt(s){let f=0;for(let c=0;c<4;c++){const[a,b]=SEG[c];if(s<a)break;f=c*PER+clamp((s-a)/(b-a))*(PER-1)}return f}
   const paper=getComputedStyle(root).getPropertyValue('--paper').trim()||'#f4f6fb';
-  let W2=1,H2=1,P={s:0,f:0,t:0,mx:0,my:0},lastKey='';
+  let lastDraw=null,W2=1,H2=1,P={s:0,f:0,t:0,mx:0,my:0},lastKey='';
   const o={q:1,
     size(){const d=Math.min(2,devicePixelRatio||1)*o.q;W2=Math.round(innerWidth*d);H2=Math.round(innerHeight*d);cv.width=W2;cv.height=H2;dirty=true},
     ready(){dirty=true},
@@ -514,11 +514,22 @@ function makeFootage(){
         let x=W2/2-dw*fx+ox*W2-mx*W2*.012,y=(H2-dh)/2-my*H2*.012+Math.cos(t*.28)*H2*.004;
         x=Math.min(0,Math.max(W2-dw,x));y=Math.min(0,Math.max(H2-dh,y));
         cx.drawImage(m,x,y,dw,dh);
+        lastDraw=[x,y,dw,dh];
       }
       /* headline scrim on wide screens, bottom scrim on phones, vignette everywhere */
       if(!port&&hero>0){const g=cx.createLinearGradient(0,0,W2*.62,0);g.addColorStop(0,`rgba(14,8,44,${.72*hero})`);g.addColorStop(1,'rgba(14,8,44,0)');cx.fillStyle=g;cx.fillRect(0,0,W2,H2)}
       if(port){const g=cx.createLinearGradient(0,H2*.45,0,H2);g.addColorStop(0,'rgba(10,6,36,0)');g.addColorStop(1,`rgba(10,6,36,${.6*hero+.25})`);cx.fillStyle=g;cx.fillRect(0,0,W2,H2)}
       const v=cx.createRadialGradient(W2/2,H2/2,Math.min(W2,H2)*.35,W2/2,H2/2,Math.hypot(W2,H2)*.62);v.addColorStop(0,'rgba(8,5,30,0)');v.addColorStop(1,'rgba(8,5,30,.55)');cx.fillStyle=v;cx.fillRect(0,0,W2,H2);
+      /* two hearts: a light from each side glides along the horizon and joins the sun */
+      if(i>=0&&lastDraw){const p=ss(T.exit-.1,T.white0-.3,s),on=ss(T.exit-.45,T.exit-.05,s)*(1-ss(T.white0,T.white1,s));
+        if(on>0){const[x0,y0,dw,dh]=lastDraw,SX=x0+.502*dw,SY=y0+.612*dh,R=Math.min(W2,H2),e=p*p*(3-2*p),pulse=1+Math.sin(t*2.1)*.06;
+          cx.globalCompositeOperation='lighter';
+          const glow=(x,y,r,a,c)=>{const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,250,236,${a})`);g.addColorStop(.18,`rgba(${c},${a*.55})`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.fillRect(x-r,y-r,2*r,2*r)};
+          if(p<.985)[[-1,'186,150,255',0],[1,'120,230,236',2.3]].forEach(([d,c,ph])=>{const k=1-e,x=SX+d*(W2*.40)*k+Math.sin(t*.55+ph)*R*.035*k+Math.sin(t*1.3+ph*2)*R*.01*k,y=SY-R*(.10+.06*Math.sin(t*.42+ph))*k-Math.sin(e*Math.PI)*R*.05+Math.cos(t*.8+ph)*R*.018*k,a=on*(1-ss(.9,.985,p))*pulse;glow(x,y,R*.14,a*.9,c)});
+          const join=ss(.82,1,p),flare=join*(1-ss(1,1.6,p+ss(T.white0-.3,T.white0,s)*.6));
+          glow(SX,SY,R*(.18+.11*flare),on*join*(.45+.3*flare),'255,214,170');
+          if(flare>.02){const g=cx.createLinearGradient(SX-W2*.5,0,SX+W2*.5,0);g.addColorStop(0,'rgba(140,220,240,0)');g.addColorStop(.5,`rgba(255,240,220,${.35*flare*on})`);g.addColorStop(1,'rgba(140,220,240,0)');cx.fillStyle=g;cx.fillRect(0,SY-R*.006,W2,R*.012)}
+          cx.globalCompositeOperation='source-over'}}
       const wh=ss(T.white0,T.white1,s);if(wh>0){cx.globalAlpha=wh;cx.fillStyle=paper;cx.fillRect(0,0,W2,H2);cx.globalAlpha=1}
     }};
   o.size();return o;
