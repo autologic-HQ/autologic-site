@@ -255,7 +255,7 @@ html.official .notice{display:none}
 </section>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="preload" as="image" href="/lens/f/000.webp" type="image/webp">
 <script>
 /* ---------- shared GLSL ---------- */
 const NOISE=`
@@ -481,7 +481,50 @@ function xpStep(dt){if(xpM>=1&&xpB!==xpT){xpA=xpB;xpB=xpT;xpF=0;xpM=0}if(xpM<1){
 xpLi.forEach((l,i)=>l.querySelector('button').addEventListener('click',()=>{if(still)return xpSet(i);const s=$('#expertise');scrollTo({top:s.offsetTop+(s.offsetHeight-H)*(i+.5)/4,behavior:'smooth'})}));
 
 /* ---------- the lens ---------- */
-const lens=window.THREE&&makeLens();
+const FOOT={n:288,per:72};
+/* photographic lens: real footage scrubbed by scroll, drawn on the #gl canvas.
+   Same interface the page used for the 3D lens: pose(), render(), ready(), size(), q */
+function makeFootage(){
+  const cv=$('#gl'),cx=cv.getContext('2d',{alpha:false});if(!cx)return null;
+  const N=FOOT.n,PER=FOOT.per,src=i=>`/lens/f/${String(i).padStart(3,'0')}.webp`;
+  const img=new Array(N),ok=new Uint8Array(N);
+  /* load coarse first so any scroll position has a picture quickly, then fill in */
+  const order=[],seen=new Uint8Array(N);[24,8,2,1].forEach(st=>{for(let i=0;i<N;i+=st)if(!seen[i]){seen[i]=1;order.push(i)}});
+  let next=0,busy=0,dirty=true;const pump=()=>{while(busy<6&&next<order.length){const i=order[next++],m=new Image();busy++;m.decoding='async';m.onload=()=>{ok[i]=1;busy--;dirty=true;pump()};m.onerror=()=>{busy--;pump()};m.src=src(i);img[i]=m}};pump();
+  const near=f=>{const i=Math.round(f);if(ok[i])return i;for(let d=1;d<N;d++){if(ok[i-d])return i-d;if(ok[i+d])return i+d}return -1};
+  /* scroll (screens) -> frame: [start, end] of each clip on the page's own timeline */
+  const SEG=[[T.ex0,T.ex1],[T.exHold,T.c0],[T.c0,T.c5],[T.c5,T.exit]];
+  function frameAt(s){let f=0;for(let c=0;c<4;c++){const[a,b]=SEG[c];if(s<a)break;f=c*PER+clamp((s-a)/(b-a))*(PER-1)}return f}
+  const paper=getComputedStyle(root).getPropertyValue('--paper').trim()||'#f4f6fb';
+  let W2=1,H2=1,P={s:0,f:0,t:0,mx:0,my:0},lastKey='';
+  const o={q:1,
+    size(){const d=Math.min(2,devicePixelRatio||1)*o.q;W2=Math.round(innerWidth*d);H2=Math.round(innerHeight*d);cv.width=W2;cv.height=H2;dirty=true},
+    ready(){dirty=true},
+    pose(s,t,mx,my){P={s,f:frameAt(s),t,mx:mx||0,my:my||0}},
+    render(){
+      const {s,f,t,mx,my}=P,i=near(f);
+      const key=i+'|'+(s*400|0)+'|'+(mx*200|0)+'|'+(my*200|0)+'|'+(t*12|0);if(key===lastKey&&!dirty)return;lastKey=key;dirty=false;
+      cx.fillStyle='#120b38';cx.fillRect(0,0,W2,H2);
+      const hero=1-ss(T.ex0,T.ex1*.8,s),port=W2<H2;
+      if(i>=0){const m=img[i],iw=m.naturalWidth,ih=m.naturalHeight;
+        /* camera: lens sits right of the headline on wide screens; slow drift so a held frame never looks frozen */
+        const ocean=ss(T.exit,T.white0,s);
+        const sc=Math.max(W2/iw,H2/ih)*(1.06+hero*(port?0:.08)+ocean*.07+Math.sin(t*.35)*.008);
+        const fx=port?lerp(.5,.40,hero):.5,ox=port?0:hero*.075,dw=iw*sc,dh=ih*sc;
+        let x=W2/2-dw*fx+ox*W2-mx*W2*.012,y=(H2-dh)/2-my*H2*.012+Math.cos(t*.28)*H2*.004;
+        x=Math.min(0,Math.max(W2-dw,x));y=Math.min(0,Math.max(H2-dh,y));
+        cx.drawImage(m,x,y,dw,dh);
+      }
+      /* headline scrim on wide screens, bottom scrim on phones, vignette everywhere */
+      if(!port&&hero>0){const g=cx.createLinearGradient(0,0,W2*.62,0);g.addColorStop(0,`rgba(14,8,44,${.72*hero})`);g.addColorStop(1,'rgba(14,8,44,0)');cx.fillStyle=g;cx.fillRect(0,0,W2,H2)}
+      if(port){const g=cx.createLinearGradient(0,H2*.45,0,H2);g.addColorStop(0,'rgba(10,6,36,0)');g.addColorStop(1,`rgba(10,6,36,${.6*hero+.25})`);cx.fillStyle=g;cx.fillRect(0,0,W2,H2)}
+      const v=cx.createRadialGradient(W2/2,H2/2,Math.min(W2,H2)*.35,W2/2,H2/2,Math.hypot(W2,H2)*.62);v.addColorStop(0,'rgba(8,5,30,0)');v.addColorStop(1,'rgba(8,5,30,.55)');cx.fillStyle=v;cx.fillRect(0,0,W2,H2);
+      const wh=ss(T.white0,T.white1,s);if(wh>0){cx.globalAlpha=wh;cx.fillStyle=paper;cx.fillRect(0,0,W2,H2);cx.globalAlpha=1}
+    }};
+  o.size();return o;
+}
+
+const lens=makeFootage();
 if(still||!lens)root.classList.add('still');
 if(!lens){still=true;root.classList.add('nogl')}
 
