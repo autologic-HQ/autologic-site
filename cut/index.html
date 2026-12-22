@@ -85,7 +85,7 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:900px){
   header nav{display:none}header .btn{margin-left:auto;min-height:44px;padding:0 20px}
   .stage{padding-top:calc(var(--bh) + 78px);padding-bottom:14px}
-  .top{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:18px}.mon{height:auto;order:-1}.screen{width:100%;aspect-ratio:5/4;max-height:42svh}.words{align-items:start}.words h2{font-size:clamp(30px,8.4vw,46px)}h1{font-size:clamp(32px,9.4vw,64px)}.words p{margin-top:12px}.words .btn{margin-top:18px}
+  .top{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:18px}.mon{height:100%;order:-1}.screen{width:100%;height:100%;aspect-ratio:auto;max-height:none}#suite{height:600vh}.words{align-items:start}.words h2{font-size:clamp(30px,8.4vw,46px)}h1{font-size:clamp(32px,9.4vw,64px)}.words p{margin-top:12px}.words .btn{margin-top:18px}
   .tl,.tl .rows{padding-left:0}.tl .lab{display:none}.rows{width:330vw;grid-template-rows:28px 38px 58px}.rows #wave{display:none}
   .exp li{grid-template-columns:minmax(0,1fr)}.exp canvas{order:-1}.why .cols{grid-template-columns:minmax(0,1fr)}
 }
@@ -205,11 +205,11 @@ if(!ok){gc.style.background="linear-gradient(100deg,#35256b,#3d6b92 55%,#45c5cc)
 const suite=$("#suite"),rows=$("#rows"),tl=$("#tl"),head=$("#head"),knob=$("#knob"),screen=$("#screen");
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 let pos=0,cible=0,main=null,vis=true,last=-1;const t0=performance.now();
-const run=()=>suite.offsetHeight-innerHeight,lire=()=>{cible=clamp(scrollY/run(),0,.9999)*N};
+const VH=()=>document.documentElement.clientHeight,run=()=>suite.offsetHeight-VH(),lire=()=>{cible=clamp(scrollY/run(),0,.9999)*N};
 const aller=(p,doux)=>scrollTo({top:clamp(p/N,0,.9999)*run(),behavior:doux&&!reduce?"smooth":"instant"});
 function wave(){const c=$("#wave"),d=Math.min(2,devicePixelRatio),w=c.width=c.clientWidth*d,H=c.height=42*d;if(!w)return;const x=c.getContext("2d"),b=Math.floor(w/(5*d));for(let i=0;i<b;i++){const u=i/b,k=Math.abs(Math.sin(i*.37)*Math.sin(i*.083+1)*.7+Math.sin(i*1.7)*.3)*(.35+.65*Math.abs(Math.sin(u*N*Math.PI)));const e=Math.max(2*d,k*H*.95);x.fillStyle=col(u);x.beginPath();x.roundRect(i*5*d,(H-e)/2,2.6*d,e,2*d);x.fill()}}
 function mesure(){lire();wave();if(ok){const d=Math.min(2,devicePixelRatio),w=Math.min(1600,Math.round(screen.clientWidth*d)),H=Math.round(w*screen.clientHeight/screen.clientWidth);if(gc.width!==w||gc.height!==H)size(w,H)}}
-addEventListener("resize",mesure);addEventListener("scroll",()=>{lire();if(main&&!main.actif&&Math.abs(cible-main.p)>.05)main=null},{passive:true});
+let lw=innerWidth,lh=innerHeight;addEventListener("resize",()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<160&&innerWidth<=900)return lire();lw=innerWidth;lh=innerHeight;mesure()});addEventListener("scroll",()=>{lire();if(main&&!main.actif&&Math.abs(cible-main.p)>.05)main=null},{passive:true});
 function image(now){requestAnimationFrame(image);if(!vis)return;const t=(now-t0)/1000;pos+=(cible-pos)*(reduce?1:.14);const i=Math.min(N-1,Math.floor(pos)),f=pos-i;
  let a=i?sm(.06,.58,f):reduce?1:sm(.5,3.1,t)*.999+.001*0;if(!i)a=Math.max(a*.74,sm(.1,.6,f));if(main)a=main.a;const m=i<N-1?sm(.9,1,f):0;
  if(ok){pass(i,0,reduce?6:t+i*3);if(m>0)pass(i+1,1,t+(i+1)*3);out(t,a,m,0)}
