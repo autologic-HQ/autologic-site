@@ -589,7 +589,7 @@ document.addEventListener('pointerleave',()=>ms.want=0);addEventListener('pointe
 const hov=[0,0,0,0],hovW=[0,0,0,0];$$('.exp li').forEach((l,i)=>{l.addEventListener('pointerenter',()=>hovW[i]=1);l.addEventListener('pointerleave',()=>hovW[i]=0)});
 
 function pose(k,t,mat,vec,extra){const P=POSE[k];let x,y,s;const hw=HH*W/H;
-  if(k==='logo'){const r=P.rect,L=KF[KF.length-1].s,yy=r[1]-(SY-L);x=(r[0]/W*2-1)*hw;y=(1-yy/H*2)*HH;s=r[2]/H*2*HH}
+  if(k==='logo'){/* measured live every frame, so the particle tile stays locked to the logo image even when a phone's toolbar changes the screen height */const lr=logo.getBoundingClientRect(),cr=$('#c').getBoundingClientRect(),fx=(lr.left+lr.width*(131/900)-cr.left)/cr.width,fy=(lr.top+lr.height*(130/264)-cr.top)/cr.height;x=(fx*2-1)*hw;y=(1-fy*2)*HH;s=lr.width/900*100/cr.height*2*HH}
   else{const q=mob?P.m:P.d;x=q[0]*hw;y=q[1]*HH;s=mob?q[2]*Math.min(hw,HH*.56):q[2]*Math.min(HH,hw*.66)}
   const sw=P.sway===undefined?.11:P.sway;let yaw=P.yaw+Math.sin(t*.38)*sw*.7+ms.sx*sw*1.1,pitch=P.pitch+Math.sin(t*.31+1)*sw*.25+ms.sy*sw*.6,roll=P.roll||0;
   if(k==='globe'){yaw=P.yaw+.16*Math.sin(t*.13)+(1-extra.spin)*2.6+ms.sx*.12}
