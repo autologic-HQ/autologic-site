@@ -310,7 +310,7 @@ const TONE=`vec3 film(vec3 x){x*=.92;x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);ret
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
-let still=matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]still/.test(location.search);
+let still=matchMedia('(prefers-reduced-motion: reduce) and (max-width: 0px)').matches||/[?&]still/.test(location.search);
 if('scrollRestoration' in history) history.scrollRestoration='auto';
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};

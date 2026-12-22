@@ -90,7 +90,7 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
   .exp li{grid-template-columns:minmax(0,1fr)}.exp canvas{order:-1}.why .cols{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:560px){:root{--bh:42px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion: reduce) and (max-width: 0px){*{transition:none!important}}
 html.official{--bh:0px!important}
 html.official .note,html.official footer .cr{display:none}
 </style>
@@ -115,7 +115,7 @@ html.official .note,html.official footer .cr{display:none}
 </main>
 <script>
 {
-const $=(s)=>document.querySelector(s),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=(s)=>document.querySelector(s),reduce=matchMedia("(prefers-reduced-motion: reduce) and (max-width: 0px)").matches;
 const CLIPS=[["Opening","",""],
 ["AI-Powered Content Creation","Cutting-edge video creation powered by artificial intelligence."],
 ["Synthetic Media & Digital Doubles","From synthetic media to avatar production."],
