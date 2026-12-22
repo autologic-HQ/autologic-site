@@ -23,7 +23,7 @@
    Only remembered in the visitor's own browser (no IPs, no personal data).
    To add a version: put it in /<name>/index.html and add "<name>" below. */
 (function () {
-  var VERSIONS = ["lens", "noise", "cut"];
+  var VERSIONS = ["lens", "noise"];
   var KEY = "autologic.versions.v1";
   var pick, state = { last: null, seen: [] };
   try { state = JSON.parse(localStorage.getItem(KEY)) || state; } catch (e) {}
